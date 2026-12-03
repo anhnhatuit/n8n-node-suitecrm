@@ -3,3 +3,5 @@
 node_modules/
 *.tgz
 docs/n8n_community_post.md
+docs/suitecrm_community_post.md
+docs/release_notes_*.md
