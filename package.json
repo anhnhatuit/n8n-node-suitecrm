@@ -1,0 +1,59 @@
+{
+  "name": "n8n-nodes-mts-suitecrm",
+  "version": "1.0.0-beta",
+  "description": "SuiteCRM node for n8n: records, search-as-you-type pickers, relationships, file upload/download (Notes, Documents) and a created/updated trigger. SuiteCRM 8 and 7, REST API V8, no CRM add-on needed.",
+  "license": "MIT",
+  "author": {
+    "name": "Mien Trung Soft",
+    "email": "anhnhatuit@gmail.com",
+    "url": "https://mientrungsoft.com"
+  },
+  "homepage": "https://github.com/anhnhatuit/n8n-node-suitecrm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anhnhatuit/n8n-node-suitecrm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anhnhatuit/n8n-node-suitecrm/issues"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "n8n-node",
+    "suitecrm",
+    "suitecrm-8",
+    "suitecrm-api",
+    "crm",
+    "sugarcrm",
+    "workflow-automation",
+    "webhook",
+    "trigger"
+  ],
+  "engines": {
+    "node": ">=18.10"
+  },
+  "files": [
+    "nodes",
+    "credentials",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/run.js",
+    "prepublishOnly": "node test/run.js"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "credentials/SuiteCrmApi.credentials.js"
+    ],
+    "nodes": [
+      "nodes/SuiteCrm/SuiteCrm.node.js",
+      "nodes/SuiteCrm/SuiteCrmTrigger.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
