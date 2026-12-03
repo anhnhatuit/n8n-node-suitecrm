@@ -1,0 +1,344 @@
+{
+  "name": "SuiteCRM: Web form to Lead, without duplicates, with a follow-up task",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Web form → SuiteCRM Lead + follow-up Task\nA contact form (hosted by n8n, or embedded in your site) creates a **Lead** in SuiteCRM. If a Lead with the same email already exists it is **updated instead of duplicated**. For a new Lead, a **Task** \"Call back …\" due tomorrow is added under it.\n\n### Setup (2 minutes)\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. Click **Execute workflow** and fill in the form, then open the Lead in SuiteCRM.\n3. **Activate** the workflow and share the form's *Production URL* (Contact Form node).\n\n### Customize\n- Add or rename form fields, then map them in *Create or Update Lead*.\n- *Create Follow-up Task → Relate Fields*: add **Assigned To** to choose who gets the task.",
+        "height": 460,
+        "width": 460,
+        "color": 4
+      },
+      "id": "81f5c1ef-1a92-543f-8908-4649b8fb8885",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Contact us",
+        "formDescription": "Leave your details and we will get back to you within one business day.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone"
+            },
+            {
+              "fieldLabel": "Company"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you! We will contact you shortly."
+            }
+          }
+        }
+      },
+      "id": "1348ade7-f30b-5f6b-b6b1-dd189c252592",
+      "name": "Contact Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e4a26e4e-5bbe-5cad-9a7a-a8644af476f9"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "module": "Leads",
+        "inputMode": "form",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email1": "={{ $json.Email }}",
+            "first_name": "={{ $json['First Name'] }}",
+            "last_name": "={{ $json['Last Name'] }}",
+            "phone_work": "={{ $json.Phone }}",
+            "account_name": "={{ $json.Company }}",
+            "description": "={{ $json.Message }}",
+            "lead_source": "Web Site"
+          },
+          "matchingColumns": [
+            "email1"
+          ],
+          "schema": [
+            {
+              "id": "email1",
+              "displayName": "Email (email1)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "First Name (first_name)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "Last Name (last_name)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone_work",
+              "displayName": "Office Phone (phone_work)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "account_name",
+              "displayName": "Account Name (account_name)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "Description (description)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_source",
+              "displayName": "Lead Source (lead_source)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "onMultiple": "first"
+        }
+      },
+      "id": "aeaf39ec-9a0e-5339-beaa-2a6bd275ad56",
+      "name": "Create or Update Lead",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "68bbfe0c-3e98-5c52-842b-2330556c6f0c",
+              "leftValue": "={{ $json._action }}",
+              "rightValue": "created",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "c6ed82ae-4c7d-50b9-b33e-c32fb0e46e29",
+      "name": "New Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "module": "Tasks",
+        "inputMode": "form",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "=Call back {{ $('Contact Form').item.json['First Name'] }} {{ $('Contact Form').item.json['Last Name'] }}",
+            "status": "Not Started",
+            "priority": "High",
+            "date_due": "={{ $now.plus(1, 'day') }}",
+            "parent_type": "Leads",
+            "parent_id": "={{ $json.id }}",
+            "description": "={{ $('Contact Form').item.json.Message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "Subject (name)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "Status (status)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "Priority (priority)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date_due",
+              "displayName": "Due Date (date_due)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "parent_type",
+              "displayName": "Parent Type (parent_type)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "parent_id",
+              "displayName": "Parent Id (parent_id)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "Description (description)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "812afefc-78b5-58fb-8250-b46e60bc4e9a",
+      "name": "Create Follow-up Task",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        720,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Contact Form": {
+      "main": [
+        [
+          {
+            "node": "Create or Update Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or Update Lead": {
+      "main": [
+        [
+          {
+            "node": "New Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Lead?": {
+      "main": [
+        [
+          {
+            "node": "Create Follow-up Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

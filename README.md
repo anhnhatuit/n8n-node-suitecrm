@@ -85,6 +85,15 @@ Get Record · Get Many · Create · Update · **Upsert** · Delete · Get Relate
 
 ![SuiteCRM Trigger: modules, events and options](docs/images/suitecrm-trigger.png)
 
+## Workflow templates
+
+Seven ready-to-import workflows, no code: web form → Lead with a follow-up Task, email attachments → Notes, new
+Cases → Slack, a daily email of deals closing this week, Contacts → Google Sheets, an upload form that files documents
+under an Account, and a welcome email for new Leads. Two of them need nothing but SuiteCRM, so you can try the node in
+two minutes. See **[templates/](templates/README.md)**.
+
+![Upload form template: the file becomes a SuiteCRM Document under the Account](docs/images/template-upload-form-workflow.png)
+
 ## Requirements
 
 - **n8n** self-hosted, tested on n8n 2.48. (On n8n Cloud, only community nodes verified by n8n can be installed.)

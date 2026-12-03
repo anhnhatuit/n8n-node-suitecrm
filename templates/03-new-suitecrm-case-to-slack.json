@@ -1,0 +1,124 @@
+{
+  "name": "SuiteCRM: Post new Cases to a Slack channel",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New Case → Slack\nEvery new **Case** in SuiteCRM is posted to a Slack channel with its number, priority, account and a link.\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. *Add CRM Link*: replace `https://your-crm.example.com` with your SuiteCRM address.\n3. *Post to Slack*: connect Slack and pick the channel.\n4. Activate. The trigger checks every minute; existing Cases are not replayed.\n\n### Customize\n- Only urgent cases: SuiteCRM Trigger → Options → Filters: `priority` equals `P1`.\n- Microsoft Teams, Telegram, Discord, email: replace the Slack node.",
+        "height": 480,
+        "width": 480,
+        "color": 4
+      },
+      "id": "8c73146a-be8a-585f-88a5-a84171545b27",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "modules": [
+          "Cases"
+        ],
+        "events": [
+          "created"
+        ],
+        "options": {}
+      },
+      "id": "a221ef2c-19a2-5f9e-8305-64805f9037c2",
+      "name": "New Case",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrmTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "024858f4-30d7-5da2-a2ce-8229deb70098",
+              "name": "link",
+              "value": "=https://your-crm.example.com/index.php?module=Cases&action=DetailView&record={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "2da86d47-c6e2-5fb5-b318-e5ab097f44ae",
+      "name": "Add CRM Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=:inbox_tray: *New case #{{ $json.case_number }}*: {{ $json.name }}\n*Priority:* {{ { P1: 'High', P2: 'Medium', P3: 'Low' }[$json.priority] || $json.priority }}   *Account:* {{ $json.account_name || '-' }}   *Assigned to:* {{ $json.assigned_user_name || 'nobody' }}\n<{{ $json.link }}|Open in SuiteCRM>",
+        "otherOptions": {}
+      },
+      "id": "2aaee528-7132-5552-9c48-6f5070a4d0e3",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ],
+      "webhookId": "be8199f4-c472-5a18-878e-94a34aaf990a"
+    }
+  ],
+  "connections": {
+    "New Case": {
+      "main": [
+        [
+          {
+            "node": "Add CRM Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add CRM Link": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

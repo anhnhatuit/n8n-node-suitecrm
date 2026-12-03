@@ -1,0 +1,167 @@
+{
+  "name": "SuiteCRM: Save email attachments from known contacts as Notes",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Email attachments → SuiteCRM\nWhen an email **with attachments** arrives from someone who is a **Contact** in SuiteCRM, every attachment is saved as a **Note** under that Contact (shown in its History). Emails from unknown senders are ignored.\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. **Gmail Trigger**: connect your Gmail account (or replace it with *Email Trigger (IMAP)* or *Microsoft Outlook Trigger*: keep \"download attachments\" on).\n3. Activate. On SuiteCRM 8.10+ the credential needs the **Web Login** for files.\n\n### Customize\n- Store them as **Documents** instead: in *Save Attachments as Notes* set Module to Documents.\n- Attach to the Contact's **Account**: set *Attach To* to Accounts and use `account_id`.",
+        "height": 540,
+        "width": 480,
+        "color": 4
+      },
+      "id": "f2bc2fd2-810a-5036-a9c2-4bc7c550ef1b",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "d6e6d76f-fb5a-51c4-a308-7a84dabc7321",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "list",
+        "module": "Contacts",
+        "queryMode": "form",
+        "filters": {
+          "condition": [
+            {
+              "field": "email1",
+              "operator": "eq",
+              "value": "={{ $json.from.value[0].address }}"
+            }
+          ]
+        },
+        "returnFields": [
+          "first_name",
+          "last_name",
+          "account_id"
+        ],
+        "limit": 1,
+        "options": {}
+      },
+      "id": "f1b2326d-144b-57e8-b5c1-38f9c50c48f7",
+      "name": "Find Contact by Email",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "5f853bd4-2966-59f8-858a-444922732ce5",
+      "name": "Keep Email and Contact",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "module": "Notes",
+        "uploadTo": "new",
+        "fileField": "__auto__",
+        "binaryProperty": "*",
+        "recordName": "",
+        "recordDescription": "=Email from {{ $('Gmail Trigger').item.json.from.text }}\nSubject: {{ $('Gmail Trigger').item.json.subject }}",
+        "attachModule": "Contacts",
+        "attachRecord": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Find Contact by Email').item.json.id }}"
+        },
+        "options": {}
+      },
+      "id": "82d40008-682a-51df-8372-be4954ddb7eb",
+      "name": "Save Attachments as Notes",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Keep Email and Contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Contact by Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Contact by Email": {
+      "main": [
+        [
+          {
+            "node": "Keep Email and Contact",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Keep Email and Contact": {
+      "main": [
+        [
+          {
+            "node": "Save Attachments as Notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

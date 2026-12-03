@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Workflow templates** in `templates/`: web form → Lead with follow-up Task, email attachments → Notes on the
+  Contact, new Case → Slack, daily email of deals closing this week, Contacts → Google Sheets, upload form →
+  Document under an Account, welcome email to new Leads. Import from URL; no Code node.
+
 ## 1.0.0-beta — 2026-12-03
 
 First public release, under the MIT License. Tested on n8n 2.48 with SuiteCRM 8.10.2.

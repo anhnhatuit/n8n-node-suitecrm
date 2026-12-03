@@ -1,0 +1,274 @@
+{
+  "name": "SuiteCRM: Daily email of deals closing this week",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Morning digest: deals closing this week\nEvery weekday at 8:00, emails a table of the open **Opportunities** whose expected close date is between today and 7 days from now. No deals, no email.\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. *Email the Team*: choose your SMTP credential and the recipients (or replace it with Gmail / Outlook).\n3. Click **Execute workflow** to receive one now, then activate.\n\n### Customize\n- Another period: change `plus(7, 'days')` in *Opportunities Closing Soon*.\n- One email per salesperson: add a *Loop Over Items* by `assigned_user_name`.",
+        "height": 500,
+        "width": 480,
+        "color": 4
+      },
+      "id": "13ca59b6-140d-535f-8245-606af55af400",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "782bbc80-becb-5a6b-bf87-a00677dd3995",
+      "name": "Every Weekday 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "list",
+        "module": "Opportunities",
+        "queryMode": "form",
+        "filters": {
+          "condition": [
+            {
+              "field": "date_closed",
+              "operator": "gte",
+              "value": "={{ $today.toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "field": "date_closed",
+              "operator": "lte",
+              "value": "={{ $today.plus(7, 'days').toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "field": "sales_stage",
+              "operator": "neq",
+              "value": "Closed Won"
+            }
+          ]
+        },
+        "returnAll": true,
+        "sortField": "date_closed",
+        "sortDirection": "asc",
+        "options": {
+          "cleanValues": true
+        }
+      },
+      "id": "9f2993a8-6677-5dc2-a733-fb977764a1ff",
+      "name": "Opportunities Closing Soon",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2759871f-ad74-5a11-adb5-0c53d1692870",
+              "leftValue": "={{ $json.sales_stage }}",
+              "rightValue": "Closed Lost",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "5c7f0c74-5cdd-54c6-9ebd-33740249a496",
+      "name": "Still Open",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95d9d216-8963-5cce-b9f9-c91e7751f9fe",
+              "name": "Opportunity",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "238d4b94-94ad-565d-825f-aaf887e35d68",
+              "name": "Account",
+              "value": "={{ $json.account_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "edaa31eb-4bff-53a6-a1cd-488184dec5ec",
+              "name": "Stage",
+              "value": "={{ $json.sales_stage }}",
+              "type": "string"
+            },
+            {
+              "id": "f7bb9045-e81e-5237-83a6-5da74f17dbca",
+              "name": "Amount",
+              "value": "={{ Number($json.amount || 0).toLocaleString('en-US') }} {{ $json.currency_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "57800df5-508d-5020-9cf8-7a48425b2be1",
+              "name": "Close Date",
+              "value": "={{ $json.date_closed }}",
+              "type": "string"
+            },
+            {
+              "id": "0decdaba-8c2c-5090-bfb2-6d085065958f",
+              "name": "Owner",
+              "value": "={{ $json.assigned_user_name || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b94518c-fb6b-5d28-beba-d8a105ea3142",
+      "name": "Report Columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "convertToHtmlTable",
+        "options": {}
+      },
+      "id": "df65061f-04ae-5101-ac32-65a4d00ddcc9",
+      "name": "Make Table",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "crm@example.com",
+        "toEmail": "sales@example.com",
+        "subject": "=Deals closing this week: {{ $('Report Columns').all().length }}",
+        "emailFormat": "html",
+        "html": "=<p>Good morning! These open deals close within 7 days:</p>{{ $json.table }}",
+        "options": {}
+      },
+      "id": "6a553ccb-50e8-5309-b345-01aaf341cbe8",
+      "name": "Email the Team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        0
+      ],
+      "webhookId": "159c7dbd-f061-5993-8e80-725603065d9e"
+    }
+  ],
+  "connections": {
+    "Every Weekday 8:00": {
+      "main": [
+        [
+          {
+            "node": "Opportunities Closing Soon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opportunities Closing Soon": {
+      "main": [
+        [
+          {
+            "node": "Still Open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Open": {
+      "main": [
+        [
+          {
+            "node": "Report Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Columns": {
+      "main": [
+        [
+          {
+            "node": "Make Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Table": {
+      "main": [
+        [
+          {
+            "node": "Email the Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

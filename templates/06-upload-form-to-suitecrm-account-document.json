@@ -1,0 +1,197 @@
+{
+  "name": "SuiteCRM: Upload form that files documents under an Account",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Upload form → Document under an Account\nA simple web form for your team or customers: company name, document title and the file. The file is stored as a SuiteCRM **Document** and linked to the **Account** (created if it does not exist yet).\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`. On SuiteCRM 8.10+ fill in its **Web Login** (needed for files).\n2. Click **Execute workflow**, fill in the form and open the Account in SuiteCRM: the file is in its *Documents* subpanel.\n3. Activate and share the form's *Production URL*.\n\n### Customize\n- Contacts, Opportunities or Cases instead: change *Find or Create Account* and *Attach To*.\n- Allowed file types: *Save as Document → Options → Allowed Extensions*.",
+        "height": 470,
+        "width": 480,
+        "color": 4
+      },
+      "id": "26294558-1d25-5223-a7b6-b23ab516634d",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Send us a document",
+        "formDescription": "The file is stored in our CRM with your company.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Document Title",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "File",
+              "fieldType": "file",
+              "requiredField": true,
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf,.docx,.xlsx,.png,.jpg"
+            },
+            {
+              "fieldLabel": "Notes",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you, your document has been received."
+            }
+          }
+        }
+      },
+      "id": "3f9fbc31-96ec-5ae3-9f12-973b1b821877",
+      "name": "Upload Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "899e694a-30d8-5acc-9de2-0fdf4bbcc8fe"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "module": "Accounts",
+        "inputMode": "form",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json['Company Name'].trim() }}"
+          },
+          "matchingColumns": [
+            "name"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "Account Name (name)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "onMultiple": "first"
+        }
+      },
+      "id": "654f7d45-5bfe-5312-8eb6-c5ff3e019f21",
+      "name": "Find or Create Account",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "6e05388a-acce-55bd-9620-c4d595f46dad",
+      "name": "Keep File and Account",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "module": "Documents",
+        "uploadTo": "new",
+        "fileField": "__auto__",
+        "binaryProperty": "data",
+        "recordName": "={{ $('Upload Form').item.json['Document Title'] }}",
+        "recordDescription": "={{ $('Upload Form').item.json.Notes }}",
+        "attachModule": "Accounts",
+        "attachRecord": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Find or Create Account').item.json.id }}"
+        },
+        "options": {
+          "allowedExtensions": "pdf,docx,xlsx,png,jpg"
+        }
+      },
+      "id": "fe6424a5-6295-5294-b721-515c630fbb4e",
+      "name": "Save as Document",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Keep File and Account",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find or Create Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find or Create Account": {
+      "main": [
+        [
+          {
+            "node": "Keep File and Account",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Keep File and Account": {
+      "main": [
+        [
+          {
+            "node": "Save as Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

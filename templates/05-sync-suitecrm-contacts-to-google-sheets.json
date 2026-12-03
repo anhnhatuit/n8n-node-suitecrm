@@ -1,0 +1,252 @@
+{
+  "name": "SuiteCRM: Keep a Google Sheet in sync with Contacts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SuiteCRM Contacts → Google Sheets\nEvery Contact created or changed in SuiteCRM is added to a Google Sheet, or its row is updated (matched on **CRM ID**). Handy for reporting, mail merges or sharing a list with people who have no CRM access.\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. Create a Google Sheet whose first row is: `CRM ID | First Name | Last Name | Email | Mobile | Account | Owner | Last Change`\n3. *Add or Update Row*: connect Google and pick the spreadsheet and sheet.\n4. Activate. Only changes made from now on are sent.\n\n### Customize\n- Leads or Accounts instead: change the trigger's module and the *Sheet Columns*.",
+        "height": 470,
+        "width": 480,
+        "color": 4
+      },
+      "id": "126936fa-03a5-57e0-93ff-f282b2f87390",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "modules": [
+          "Contacts"
+        ],
+        "events": [
+          "created",
+          "updated"
+        ],
+        "options": {}
+      },
+      "id": "2fab9b7d-1482-59ca-bcc0-f40c90b6bdd8",
+      "name": "Contact Created or Updated",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrmTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c5bc5692-b968-57a7-be76-9d846ead9aed",
+              "name": "CRM ID",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e95fca47-19a1-53f6-973d-1afdcffd7ffc",
+              "name": "First Name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f6b6b08b-8966-54c1-a052-d9843c98b0bf",
+              "name": "Last Name",
+              "value": "={{ $json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "44f5e03e-bfa2-599e-b980-d0dc8de9ab6b",
+              "name": "Email",
+              "value": "={{ $json.email1 }}",
+              "type": "string"
+            },
+            {
+              "id": "22606c4b-99ef-5c2e-a27c-ea53ae8ac91b",
+              "name": "Mobile",
+              "value": "={{ $json.phone_mobile }}",
+              "type": "string"
+            },
+            {
+              "id": "238d4b94-94ad-565d-825f-aaf887e35d68",
+              "name": "Account",
+              "value": "={{ $json.account_name }}",
+              "type": "string"
+            },
+            {
+              "id": "0decdaba-8c2c-5090-bfb2-6d085065958f",
+              "name": "Owner",
+              "value": "={{ $json.assigned_user_name }}",
+              "type": "string"
+            },
+            {
+              "id": "49935ba9-c802-5119-8c70-03abdf277604",
+              "name": "Last Change",
+              "value": "={{ $json.date_modified }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "09529bc3-d481-5f44-93d8-5fedf0c101aa",
+      "name": "Sheet Columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "CRM ID"
+          ],
+          "schema": [
+            {
+              "id": "CRM ID",
+              "displayName": "CRM ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile",
+              "displayName": "Mobile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Account",
+              "displayName": "Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owner",
+              "displayName": "Owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Change",
+              "displayName": "Last Change",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "274bac5e-8f21-5aee-b596-4d2ee335f24b",
+      "name": "Add or Update Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Contact Created or Updated": {
+      "main": [
+        [
+          {
+            "node": "Sheet Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet Columns": {
+      "main": [
+        [
+          {
+            "node": "Add or Update Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

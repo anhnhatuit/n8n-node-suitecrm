@@ -1,0 +1,187 @@
+{
+  "name": "SuiteCRM: Welcome email to new Leads and mark them In Process",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Welcome email for new Leads\nWhen a **Lead** is created in SuiteCRM (by hand, import, web-to-lead…), it receives a welcome email and its status is set to **In Process**, so the team sees it was contacted.\n\n### Setup\n1. **SuiteCRM credential**: open each SuiteCRM node and select (or create) your **SuiteCRM by Nhat Thieu API** credential. Requires the community node `n8n-nodes-mts-suitecrm`.\n2. *Send Welcome Email*: choose your SMTP credential and sender, and write your text.\n3. Activate.\n\n### Good to know\n- *Ignore Changes by the API User* is on in the trigger, so the status update made here does not start the workflow again.\n- If a plugin or workflow in your CRM controls Lead status changes (e.g. a sales path with required steps), the status may be kept; remove *Mark Lead In Process* then.",
+        "height": 480,
+        "width": 480,
+        "color": 4
+      },
+      "id": "a6f9bd8a-81ed-5a62-ae8d-bb3e874fe77d",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "modules": [
+          "Leads"
+        ],
+        "events": [
+          "created"
+        ],
+        "options": {
+          "ignoreOwn": true
+        }
+      },
+      "id": "b1c40d09-675d-5c31-b0f0-15d8b4d7d4ea",
+      "name": "New Lead",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrmTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "290c6a7a-26cc-5ebc-b003-0b3554c2760c",
+              "leftValue": "={{ $json.email1 }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "c057927a-862a-572e-94bd-6f7c3399a520",
+      "name": "Has an Email",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "sales@example.com",
+        "toEmail": "={{ $json.email1 }}",
+        "subject": "Thanks for your interest",
+        "emailFormat": "html",
+        "html": "=<p>Hi {{ $json.first_name || $json.last_name }},</p><p>Thank you for your interest. One of our team will contact you shortly.</p><p>Best regards</p>",
+        "options": {}
+      },
+      "id": "c9f19818-7cbe-56c0-830d-745aa64d47ef",
+      "name": "Send Welcome Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "webhookId": "37c61840-4b38-5347-ae96-7ecc0578306c"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "module": "Leads",
+        "id": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('New Lead').item.json.id }}"
+        },
+        "inputMode": "form",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "In Process"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "Status (status)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "da360697-5fe0-5244-962a-1000540e6a92",
+      "name": "Mark Lead In Process",
+      "type": "n8n-nodes-mts-suitecrm.mtsSuiteCrm",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "New Lead": {
+      "main": [
+        [
+          {
+            "node": "Has an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has an Email": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Email": {
+      "main": [
+        [
+          {
+            "node": "Mark Lead In Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
